@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Todos</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.7.7/axios.min.js"></script>
+  </head>
+  <body>
+    <h2>Your Todos</h2>
+    <ul id="todo-list"></ul>
+
+    <input type="text" id="todo-input" placeholder="New todo" />
+    <button onclick="addTodo()">Add</button>
+
+    <pre id="out"></pre>
+
+    <script>
+      const API = "http://localhost:3000";
+      const token = localStorage.getItem("token");
+
+      function out(msg) {
+        document.getElementById("out").textContent =
+          typeof msg === "string" ? msg : JSON.stringify(msg, null, 2);
+      }
+
+      async function loadTodos() {
+        try {
+          const res = await axios.get(`${API}/todos`, {
+            headers: { Authorization: "Bearer " + token },
+          });
+          const list = document.getElementById("todo-list");
+          list.innerHTML = "";
+          res.data.forEach((t) => {
+            const li = document.createElement("li");
+            li.textContent = t.text;
+            list.appendChild(li);
+          });
+        } catch (err) {
+          out(err.response?.data || err.message);
+        }
+      }
+
+      async function addTodo() {
+        const text = document.getElementById("todo-input").value.trim();
+        if (!text) return;
+        try {
+          await axios.post(
+            `${API}/todos`,
+            { text },
+            { headers: { Authorization: "Bearer " + token } }
+          );
+          document.getElementById("todo-input").value = "";
+          loadTodos();
+        } catch (err) {
+          out(err.response?.data || err.message);
+        }
+      }
+
+      loadTodos();
+    </script>
+  </body>
+</html>
